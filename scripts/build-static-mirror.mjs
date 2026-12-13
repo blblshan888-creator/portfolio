@@ -27,12 +27,13 @@ const contentTypes = {
   ".webp": "image/webp",
 };
 
-function cleanStaticHtml(html) {
+function cleanStaticHtml(html, route) {
   return html
+    .replace(/<html lang="zh-CN"/, route.startsWith("/en") ? '<html lang="en"' : '<html lang="zh-CN"')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
     .replace(/<link\b(?=[^>]*\brel=["']modulepreload["'])[^>]*>/gi, "")
     .replace(/<link\b(?=[^>]*\bas=["']script["'])[^>]*>/gi, "")
-    .replace(/href=["']\/en["']/g, 'href="/en/"')
+    .replace(/href=["']\/en(?=["'#])/g, 'href="/en/')
     .replace(/href=["']\/work\/choice-ai["']/g, 'href="/work/choice-ai/"')
     .replace(/href=["']\/work\/ai-video-evaluation["']/g, 'href="/work/ai-video-evaluation/"')
     .replace(/href=["']\/en\/work\/choice-ai["']/g, 'href="/en/work/choice-ai/"')
@@ -82,7 +83,7 @@ for (const route of routes) {
     throw new Error(`Failed to render ${route}: ${response.status}`);
   }
 
-  const html = cleanStaticHtml(await response.text());
+  const html = cleanStaticHtml(await response.text(), route);
   const routeDir = route === "/" ? outputRoot : new URL(`.${route}/`, outputRoot);
   await mkdir(routeDir, { recursive: true });
   await writeFile(new URL("index.html", routeDir), html);

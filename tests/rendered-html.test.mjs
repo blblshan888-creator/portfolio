@@ -1,91 +1,113 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
-const developmentPreviewMeta =
-  /<meta(?=[^>]*\bname=["']codex-preview["'])(?=[^>]*\bcontent=["']development["'])[^>]*>/i;
-const templateRoot = new URL("../", import.meta.url);
-const previewRoot = new URL("../app/_sites-preview/", import.meta.url);
+const scoutUrl = "https://scout-release.davidcaobinshan.com/";
+const choiceUrl = "https://choice.davidcaobinshan.com/choose";
+const reportUrl = "https://my.feishu.cn/wiki/WoAmwxwXpiXvmIk74rwceYNVncg?from=from_copylink";
 
-async function render() {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
-
-  return worker.fetch(
-    new Request("http://localhost/", {
+async function render(path) {
+  const { default: worker } = await import("../dist/server/index.js");
+  const response = await worker.fetch(
+    new Request(new URL(path, "http://localhost"), {
       headers: { accept: "text/html" },
     }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
   );
-}
-
-test("server-renders the starter loading skeleton", async () => {
-  const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+  // Only check the rendered HTML, not a copy of its content in the RSC payload.
+  return (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+}
 
-  const html = await response.text();
-  assert.match(html, developmentPreviewMeta);
-  assert.match(html, /<title>Your site is taking shape<\/title>/i);
-  assert.match(html, /Building your site/);
-  assert.match(html, /Your site is taking shape/);
-  assert.match(
-    html,
-    /Your first version will appear here automatically when it’s ready\./,
-  );
-  assert.doesNotMatch(html, /Codex/);
-  assert.match(html, /react-loading-skeleton/);
-  assert.match(html, /role="status"/);
-});
+const homepages = [
+  {
+    path: "/",
+    sectionTitle: "个人 AI 项目",
+    projectTitles: ["Creator Scout", "Choice AI", "AI 视频模型评测与创作"],
+    action: "体验工作台",
+  },
+  {
+    path: "/en",
+    sectionTitle: "AI projects",
+    projectTitles: ["Creator Scout", "Choice AI", "AI video evaluation"],
+    action: "Try the workspace",
+  },
+];
 
-test("keeps the loading skeleton scoped and disposable", async () => {
-  const [preview, css, page, layout, packageJson, files] = await Promise.all([
-    readFile(new URL("SkeletonPreview.tsx", previewRoot), "utf8"),
-    readFile(new URL("preview.css", previewRoot), "utf8"),
-    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../package.json", import.meta.url), "utf8"),
-    readdir(previewRoot),
-  ]);
+function visibleText(markup) {
+  return markup.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "")
+    .replaceAll("&amp;", "&").replace(/\s+/g, " ").trim();
+}
 
-  assert.deepEqual(files.sort(), ["SkeletonPreview.tsx", "preview.css"]);
-  assert.match(preview, /from "react-loading-skeleton"/);
-  assert.match(preview, /baseColor="#eceae7"/);
-  assert.match(preview, /highlightColor="#f9f8f6"/);
-  assert.match(preview, /duration=\{2\.8\}/);
-  assert.match(preview, /sites-skeleton-search-placeholder/);
-  assert.match(packageJson, /"react-loading-skeleton": "3\.5\.0"/);
+function hrefs(markup) {
+  return Array.from(markup.matchAll(/<a\b[^>]*\shref="([^"]*)"/gi), (match) => match[1]);
+}
 
-  const shellIndex = preview.indexOf('className="sites-skeleton-shell"');
-  const statusIndex = preview.indexOf('className="sites-skeleton-status"');
-  assert.ok(shellIndex >= 0 && statusIndex > shellIndex);
-  assert.match(css, /position:\s*fixed/);
-  assert.match(css, /inset:\s*0/);
-  assert.match(css, /opacity:\s*0\.52/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.doesNotMatch(css, /#020617|canvas|pets|progress/i);
-  assert.doesNotMatch(
-    preview,
-    /loading-spinner|status-mark|status-progress|canvas|cookie|random/i,
-  );
+function withoutProcess(html) {
+  const panels = html.match(/<details\b[^>]*>[\s\S]*?<\/details>/gi) ?? [];
+  assert.ok(panels.length, "Missing expandable process");
+  for (const panel of panels) {
+    assert.doesNotMatch(panel, /^<details\b[^>]*\sopen(?:\s|=|>)/i);
+    const summary = panel.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/i);
+    assert.ok(summary && visibleText(summary[1]), "Missing process label");
+    assert.ok(visibleText(panel.replace(summary[0], "")), "Missing process content");
+    html = html.replace(panel, "");
+  }
+  return html;
+}
 
-  assert.match(page, /export const metadata:\s*Metadata/);
-  assert.match(page, /"codex-preview": "development"/);
-  assert.match(page, /<SkeletonPreview \/>/);
-  assert.match(layout, /title:\s*"Starter Project"/);
-  assert.doesNotMatch(layout, /codex-preview|_sites-preview|themeColor|\bViewport\b/);
-  assert.doesNotMatch(css, /(^|\s)(html|body)\s*\{/m);
+for (const { path, sectionTitle, projectTitles, action } of homepages) {
+  const prefix = path === "/" ? "" : "/en";
+  const other = prefix ? "" : "/en";
+  const choice = prefix + "/work/choice-ai";
+  const video = prefix + "/work/ai-video-evaluation";
 
-  await assert.rejects(
-    access(new URL("public/_sites-preview", templateRoot)),
-  );
-});
+  test(path + " renders ordered projects, their actions and approved photos", async () => {
+    const html = await render(path);
+    assert.ok(hrefs(html).includes(other || "/"), "Missing language switch");
+    assert.doesNotMatch(html, /<video\b|<link\b[^>]*\sas="video"|href="[^"]*\.pdf\b/i);
+    assert.doesNotMatch(html, /bonjour|20\d{2}\.\d{2}\s*–/i);
+    assert.ok(hrefs(html).includes("tel:+8618602172142"));
+    assert.match(html, prefix ? /RedNote profile/ : /小红书主页/);
+    assert.equal(hrefs(html).filter((url) => url === "https://xhslink.cn/m/86L73Xp4D18").length, 1);
+    const photos = html.matchAll(/<img\b[^>]*\ssrc="\/images\/photography\/(\d+)-/gi);
+    assert.deepEqual(Array.from(photos, (m) => m[1]).sort(), ["01", "03", "04", "05", "06", "08"]);
+
+    const section = html.match(/<section\b[^>]*\bid="work"[^>]*>([\s\S]*?)<\/section>/i)?.[1];
+    assert.ok(section, "Missing the projects section");
+    assert.equal(visibleText(section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)?.[1] ?? ""), sectionTitle);
+
+    const cards = section.match(/<article\b[^>]*>[\s\S]*?<\/article>/gi) ?? [];
+    const titles = cards.map((card) => visibleText(card.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/i)?.[1] ?? ""));
+    assert.deepEqual(titles, projectTitles);
+    const [scoutCard, choiceCard, videoCard] = cards;
+    assert.deepEqual(hrefs(scoutCard), [scoutUrl]);
+    const label = scoutCard.match(/<a\b[^>]*>([\s\S]*?)<\/a>/i)?.[1] ?? "";
+    assert.equal(visibleText(label).replace(/\s*↗$/, ""), action);
+    assert.deepEqual(hrefs(choiceCard).sort(), [choiceUrl, choice].sort());
+    assert.deepEqual(hrefs(videoCard), [video]);
+  });
+
+  for (const route of [choice, video]) {
+    test(route + " keeps results accessible before expanding the process", async () => {
+      const primary = withoutProcess(await render(route));
+      const links = hrefs(primary);
+      assert.ok(links.includes(path + "#work"), "Missing localized back link");
+      assert.ok(links.includes(other + route.slice(prefix.length)), "Missing case language switch");
+      if (route === choice) {
+        assert.ok(links.includes(choiceUrl), "Missing live Choice AI link");
+        assert.match(primary, /<img\b[^>]*\ssrc="\/images\/work\/choice-ai-/i);
+      } else {
+        assert.ok(links.includes(reportUrl), "Missing full evaluation link");
+        const player = primary.match(/<video\b[^>]*>[\s\S]*?<\/video>/i)?.[0] ?? "";
+        assert.match(player, /^<video\b[^>]*\scontrols\b/i);
+        assert.doesNotMatch(player, /\sautoplay\b/i);
+        assert.match(player, /\spreload="metadata"/i);
+        assert.match(player, /\sposter="[^"]+"/i);
+        assert.match(player, /\ssrc="\/videos\/dragon-conquest-web\.m4v"/i);
+        assert.match(player, /<track\b[^>]*\ssrc="\/videos\/dragon-conquest-captions\.vtt"/i);
+      }
+    });
+  }
+}

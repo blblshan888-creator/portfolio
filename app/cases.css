@@ -1,0 +1,319 @@
+.case-page {
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100vh;
+}
+
+.night.case-top {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse 43% 95% at 78% 64%, #233a64, transparent), var(--night);
+}
+
+.case-top::before {
+  content: "";
+  position: absolute;
+  inset: 76px 0 0 39%;
+  z-index: -1;
+  background-image: linear-gradient(to right, #a6caff16 1px, transparent 1px),
+    linear-gradient(#a6caff16 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(ellipse 72% 79% at 54% 49%, black 22%, #0009 72%, transparent);
+}
+
+.case-lead {
+  display: grid;
+  grid-template-columns: 41% 55%;
+  gap: 4%;
+  align-items: center;
+  padding: 42px 0 44px;
+}
+
+.case-intro small,
+.case-points li > span,
+.case-cover time {
+  font: 14px Menlo, Consolas, "PingFang SC", monospace;
+}
+
+.case-intro small {
+  letter-spacing: .05em;
+  color: var(--accent);
+}
+
+.case-intro h1 {
+  font-size: clamp(42px, 4.55vw, 66px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 19px 0 14px;
+}
+
+.case-intro h1:lang(en) {
+  letter-spacing: -.028em;
+}
+
+.case-intro h1 span,
+.case-film a span {
+  color: var(--accent);
+}
+
+.case-intro h2 {
+  font-size: clamp(21px, 1.85vw, 27px);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.case-intro p {
+  color: var(--muted-light);
+  font-size: clamp(15px, 1.18vw, 17px);
+  margin-top: 16px;
+  max-width: 450px;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.case-intro .case-note {
+  color: #b8c2d5;
+  font-size: 14px;
+  margin-top: 15px;
+}
+
+.case-intro .primary-action {
+  min-height: 50px;
+  margin-top: 23px;
+  padding: 0 23px;
+}
+
+.case-result {
+  width: min(590px, 100%);
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid #ffffff52;
+  border-radius: 14px;
+}
+
+.case-result img {
+  width: 100%;
+  height: auto;
+}
+
+.case-player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #121317;
+  border: 1px solid #ffffff30;
+  border-radius: 13px;
+}
+
+.case-player video {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+
+.case-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+}
+
+.case-cover span {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #f5f8ffef;
+  display: grid;
+  place-items: center;
+}
+
+.case-cover span::before {
+  content: "";
+  width: 18px;
+  height: 21px;
+  margin-left: 5px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  background: #181a20;
+}
+
+.case-cover time {
+  position: absolute;
+  bottom: 17px;
+  right: 18px;
+  color: var(--light);
+  background: #101217da;
+  padding: 5px 9px;
+  border-radius: 4px;
+}
+
+.case-film figcaption {
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: -10px;
+  line-height: 1.75;
+  color: var(--muted-light);
+  text-wrap: balance;
+}
+
+.case-film a {
+  display: inline-block;
+  min-height: 44px;
+  padding: 9px 0;
+}
+
+.case-film a span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.case-findings {
+  padding-top: 31px;
+}
+
+.case-findings h2 {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: clamp(23px, 2.02vw, 30px);
+  line-height: 1.35;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.case-findings h2::after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+
+.case-points {
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.case-points li {
+  display: grid;
+  grid-template-columns: 48px 22% 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 62px;
+  padding: 10px 0;
+}
+
+.case-points li + li {
+  border-top: 1px solid var(--line);
+}
+
+.case-points li > span,
+.case-process.disclosure summary,
+.case-details a {
+  color: var(--link);
+}
+
+.case-findings h3 {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.case-findings p {
+  color: var(--sub);
+  font-size: 16px;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.case-process {
+  border-block: 1px solid var(--line);
+}
+
+.case-process.disclosure summary {
+  min-height: 62px;
+  font-size: 16px;
+}
+
+.case-details {
+  display: grid;
+  gap: 20px;
+  max-width: 80ch;
+  padding-bottom: 24px;
+}
+
+.case-details h3 {
+  margin-bottom: 6px;
+  font-size: 17px;
+}
+
+.case-details a,
+.case-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+}
+
+.case-details a {
+  justify-self: start;
+}
+
+.case-footer {
+  padding: 12px 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  justify-content: space-between;
+  font-size: 15px;
+  color: #384966;
+}
+
+@media (max-width: 1000px) {
+  .case-intro p br { display: none; }
+  .case-intro h1 { font-size: 4.7vw; }
+  .case-intro h2 { font-size: 2.15vw; }
+  .case-intro p { font-size: 14px; }
+  .case-points li { min-height: 74px; }
+  .case-findings h3 { font-size: 17px; }
+  .case-findings p { font-size: 15px; }
+}
+
+@media (max-width: 760px) {
+  .case-top::before { inset: 10% 0 0 24%; }
+  .case-lead {
+    grid-template-columns: 100%;
+    padding: 23px 0 24px;
+    gap: 20px;
+  }
+  .case-intro h1 {
+    font-size: clamp(36px, 8vw, 47px);
+    margin: 11px 0 9px;
+  }
+  .case-intro h2 { font-size: 20px; }
+  .case-intro p { margin-top: 9px; max-width: 480px; }
+  .case-intro .primary-action { min-height: 46px; font-size: 14px; margin-top: 14px; padding: 0 16px; }
+  .case-intro .case-note { margin-top: 10px; font-size: 12px; }
+  .case-intro small, .case-film figcaption { font-size: 12px; }
+  .case-result { max-width: 440px; }
+  .case-cover span { width: 46px; height: 46px; }
+  .case-cover time { font-size: 11px; bottom: 9px; right: 10px; }
+  .case-findings { padding-top: 23px; }
+  .case-findings h2 { font-size: 21px; margin-bottom: 7px; }
+  .case-points { margin-top: 0; }
+  .case-points li {
+    grid-template-columns: 26px 1fr;
+    gap: 4px 7px;
+    min-height: 0;
+    padding: 15px 0;
+  }
+  .case-points p { grid-column: 2; }
+  .case-footer, .case-findings p, .case-process.disclosure summary, .case-details a { font-size: 14px; }
+}
+
+@media (max-width: 365px) {
+  .case-intro h1 { font-size: 32px; }
+  .case-footer { font-size: 13px; }
+}
