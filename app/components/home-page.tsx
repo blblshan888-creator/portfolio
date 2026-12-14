@@ -47,7 +47,7 @@ function Intro({ locale }: { locale: Locale }) {
           </div>
           <h1>
             {zh
-              ? <>把 <span>AI 能力</span>，<br />变成运营和增长结果<span>。</span></>
+              ? <>把 <span>AI 能力</span>，<br />变成运营和增长结果</>
               : <>Turning <span>AI</span><br />into creator growth<span>.</span></>}
           </h1>
           <p>
